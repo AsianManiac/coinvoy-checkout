@@ -1,0 +1,306 @@
+/* Coinvoy Checkout — wp-admin. */
+
+.coinvoy-wrap .coinvoy-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.coinvoy-lede {
+	max-width: 760px;
+	font-size: 14px;
+	color: #50575e;
+}
+
+.coinvoy-muted {
+	color: #646970;
+	font-size: 12px;
+}
+
+.coinvoy-break {
+	word-break: break-all;
+}
+
+/* Payment method cards */
+.coinvoy-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 12px;
+	max-width: 900px;
+	margin: 12px 0 8px;
+}
+
+.coinvoy-card {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 16px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+}
+
+.coinvoy-card__text {
+	display: grid;
+	gap: 4px;
+	flex: 1;
+	justify-items: start;
+}
+
+/* Badges and dots */
+.coinvoy-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.coinvoy-badge--ok { background: #edfaef; color: #00742b; }
+.coinvoy-badge--warn { background: #fcf9e8; color: #8a6100; }
+.coinvoy-badge--bad { background: #fcf0f1; color: #b32d2e; }
+.coinvoy-badge--off { background: #f0f0f1; color: #50575e; }
+
+.coinvoy-dot {
+	display: inline-block;
+	width: 9px;
+	height: 9px;
+	margin-right: 4px;
+	border-radius: 50%;
+	background: #c3c4c7;
+	vertical-align: middle;
+}
+
+.coinvoy-dot--ok { background: #00a32a; }
+.coinvoy-dot--warn { background: #dba617; }
+.coinvoy-dot--bad { background: #d63638; }
+
+.coinvoy-status th {
+	width: 240px;
+}
+
+.coinvoy-status code {
+	word-break: break-all;
+}
+
+/* Email overview */
+.coinvoy-email-table {
+	max-width: 1100px;
+}
+
+.coinvoy-email-table .coinvoy-col-on {
+	width: 36px;
+	text-align: center;
+}
+
+.coinvoy-email-table p.coinvoy-muted {
+	margin: 4px 0 0;
+}
+
+.coinvoy-email-table .coinvoy-subject {
+	max-width: 320px;
+}
+
+/* Coin table (gateway settings) */
+.coinvoy-coins {
+	max-width: 980px;
+}
+
+.coinvoy-coins__tools {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin: 10px 0;
+}
+
+.coinvoy-coins__search {
+	min-width: 260px;
+}
+
+.coinvoy-coins__count {
+	color: #646970;
+}
+
+.coinvoy-coins__scroll {
+	max-height: 560px;
+	overflow: auto;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.coinvoy-coins__table {
+	border: 0;
+}
+
+.coinvoy-coins__table thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: #f6f7f7;
+}
+
+.coinvoy-coins__table .coinvoy-col-on {
+	width: 56px;
+	text-align: center;
+}
+
+.coinvoy-coins__table td {
+	vertical-align: middle;
+}
+
+.coinvoy-coins__table tr.is-on td {
+	background: #f0f6fc;
+}
+
+.coinvoy-col-coin img {
+	vertical-align: middle;
+	margin-right: 6px;
+	border-radius: 50%;
+}
+
+.coinvoy-col-coin .coinvoy-muted {
+	margin-left: 4px;
+}
+
+.coinvoy-col-net {
+	white-space: nowrap;
+	color: #50575e;
+}
+
+.coinvoy-col-wallet input {
+	width: 100%;
+	font-family: Menlo, Consolas, monospace;
+	font-size: 12px;
+}
+
+.coinvoy-field-error {
+	display: block;
+	margin-top: 4px;
+	color: #b32d2e;
+	font-size: 12px;
+}
+
+.coinvoy-coins__evm {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.coinvoy-admin-links {
+	display: flex;
+	gap: 8px;
+}
+
+/* Email body editor */
+.coinvoy-editor {
+	max-width: 860px;
+}
+
+.coinvoy-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 10px 0 6px;
+	align-items: center;
+}
+
+.coinvoy-tags__label {
+	font-weight: 600;
+	margin-right: 2px;
+}
+
+.coinvoy-tag {
+	padding: 2px 9px;
+	border: 1px solid #c3c4c7;
+	border-radius: 999px;
+	background: #fff;
+	color: #2271b1;
+	font-size: 12px;
+	line-height: 1.8;
+	cursor: pointer;
+}
+
+.coinvoy-tag:hover,
+.coinvoy-tag:focus {
+	border-color: #2271b1;
+	background: #f0f6fc;
+}
+
+.coinvoy-reset {
+	margin-left: 6px !important;
+}
+
+/* Order screen box */
+.coinvoy-order__head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 6px 0 10px;
+}
+
+.coinvoy-order__reason {
+	color: #b32d2e;
+}
+
+.coinvoy-order__table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.coinvoy-order__table th,
+.coinvoy-order__table td {
+	padding: 6px 8px 6px 0;
+	text-align: left;
+	vertical-align: top;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.coinvoy-order__table th {
+	width: 140px;
+	font-weight: 600;
+	color: #50575e;
+}
+
+.coinvoy-order h4 {
+	margin: 16px 0 6px;
+}
+
+.coinvoy-order__actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 14px;
+}
+
+.coinvoy-order__history {
+	margin-top: 14px;
+}
+
+.coinvoy-order__history summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+
+.coinvoy-order__history ul {
+	margin: 6px 0 0 4px;
+}
+
+.coinvoy-order__events li {
+	margin-bottom: 4px;
+}
+
+.coinvoy-coins__table th:last-child,
+.coinvoy-coins__table td.coinvoy-col-wallet {
+	width: 46%;
+}
+
+.coinvoy-coins__table .coinvoy-col-net {
+	width: 20%;
+}

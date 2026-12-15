@@ -1,0 +1,101 @@
+name: Build
+
+# Every push builds coinvoy-checkout.zip (downloadable from the run's "Artifacts").
+# A push to main with a new version number publishes a GitHub release with the zip attached;
+# shops then see "update available" in WordPress. Pushing to main without changing the
+# version refreshes the zip of the current release, so the download link always serves
+# the latest code.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+      - name: Lint every PHP file
+        run: |
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 -P4 php -l > lint.txt || { grep -v '^No syntax errors' lint.txt; exit 1; }
+          echo "$(wc -l < lint.txt) files OK"
+
+  zip:
+    name: Build zip
+    needs: lint
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version
+        id: version
+        run: echo "version=$(bash bin/version.sh)" >> "$GITHUB_OUTPUT"
+      - name: Build coinvoy-checkout.zip
+        run: bash bin/build-zip.sh
+      - name: Check the zip
+        run: |
+          unzip -l dist/coinvoy-checkout.zip | tail -n +4 | head -n -2 | awk '{print $4}' > files.txt
+          grep -qx 'coinvoy-checkout/coinvoy-checkout.php' files.txt
+          if grep -qE '^coinvoy-checkout/(\.github|bin)/' files.txt; then echo 'Development files leaked into the zip'; exit 1; fi
+          echo "$(wc -l < files.txt) files in the zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coinvoy-checkout-${{ steps.version.outputs.version }}
+          path: dist/coinvoy-checkout.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: zip
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: coinvoy-checkout-${{ needs.zip.outputs.version }}
+          path: dist
+      - name: Release notes from readme.txt
+        env:
+          V: ${{ needs.zip.outputs.version }}
+        run: |
+          awk -v v="= $V =" '$0==v{on=1;next} /^= [0-9]/{if(on)exit} on' readme.txt | sed '/^$/d' > notes.md
+          {
+            echo
+            echo "**Install:** download \`coinvoy-checkout.zip\` below, then in WordPress go to Plugins → Add New → Upload Plugin."
+            echo "Shops that already have the plugin are offered this update in Plugins → Updates."
+          } >> notes.md
+          cat notes.md
+      - name: Create or refresh the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.zip.outputs.version }}
+        run: |
+          if gh release view "v$V" > /dev/null 2>&1; then
+            gh release upload "v$V" dist/coinvoy-checkout.zip --clobber
+            echo "Refreshed the zip of v$V from ${GITHUB_SHA::7}."
+          else
+            gh release create "v$V" dist/coinvoy-checkout.zip --target "$GITHUB_SHA" --title "Coinvoy Checkout $V" --notes-file notes.md --latest
+            echo "Published v$V."
+          fi
