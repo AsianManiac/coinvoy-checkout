@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/AsianManiac/coinvoy-checkout
  * Update URI:        https://github.com/AsianManiac/coinvoy-checkout
  * Description:       Non-custodial crypto payments: Bitcoin, plus USDT, USDC, ETH and more on Ethereum, BNB Chain, Polygon, Base and Arbitrum, paid straight to your own wallet. Every deposit address is verified on your server; payment updates are signed. Includes editable customer and admin emails.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COINVOY_VERSION', '1.1.0' );
+define( 'COINVOY_VERSION', '1.2.0' );
 define( 'COINVOY_FILE', __FILE__ );
 define( 'COINVOY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COINVOY_URL', plugin_dir_url( __FILE__ ) );

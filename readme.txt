@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.5
 WC tested up to: 11.3
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -96,6 +96,10 @@ Actions: `coinvoy_loaded`, `coinvoy_payment_requested`, `coinvoy_payment_detecte
 Filters: `coinvoy_payment_view`, `coinvoy_email_body`, `coinvoy_max_fee_percent` (default 1), `coinvoy_max_network_fee_percent` (default 5), `coinvoy_supported_currencies`.
 
 == Changelog ==
+
+= 1.2.0 =
+* When the gateway refuses a payment because of the shop's setup (wallet on the wrong network, invalid API key, suspended project, blocked wallet or server…), wp-admin shows a notice with the reason, how to fix it and a link to the explanation. Customers keep seeing a neutral message. The notice clears after the next successful payment.
+* The WooCommerce log records the gateway's error code, fix and docs link for every failed request.
 
 = 1.1.0 =
 * Bitcoin: paid straight to your own wallet from its zpub/ypub/xpub (Native SegWit, Taproot, Nested SegWit or Legacy addresses), each address re-derived and verified on your server. BIP21 QR codes.

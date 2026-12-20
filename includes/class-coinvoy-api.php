@@ -34,6 +34,34 @@ class Coinvoy_Api_Exception extends Exception {
 	public $detail = '';
 
 	/**
+	 * How to fix it (from the gateway).
+	 *
+	 * @var string
+	 */
+	public $hint = '';
+
+	/**
+	 * Docs page that explains the code.
+	 *
+	 * @var string
+	 */
+	public $doc_url = '';
+
+	/**
+	 * Field the error is about (amount, payees.0.address…).
+	 *
+	 * @var string
+	 */
+	public $param = '';
+
+	/**
+	 * Codes that mean the store is set up wrong (wallet, key, account), not the customer.
+	 *
+	 * @var string[]
+	 */
+	const SETUP_CODES = array( 'api_key_required', 'invalid_api_key', 'merchant_suspended', 'access_blocked', 'billing_overdue', 'domain_not_allowed', 'callback_url_invalid', 'no_coins_available', 'too_many_wallets' );
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $message    Customer-safe message.
@@ -41,12 +69,26 @@ class Coinvoy_Api_Exception extends Exception {
 	 * @param int    $status     HTTP status.
 	 * @param array  $fields     Field errors.
 	 * @param string $detail     Log detail.
+	 * @param array  $extra      hint, doc_url, param.
 	 */
-	public function __construct( $message, $error_code = 'error', $status = 0, array $fields = array(), $detail = '' ) {
+	public function __construct( $message, $error_code = 'error', $status = 0, array $fields = array(), $detail = '', array $extra = array() ) {
 		parent::__construct( $message, (int) $status );
 		$this->error_code = $error_code;
 		$this->fields     = $fields;
 		$this->detail     = $detail;
+		$this->hint       = isset( $extra['hint'] ) ? (string) $extra['hint'] : '';
+		$this->doc_url    = isset( $extra['doc_url'] ) ? (string) $extra['doc_url'] : '';
+		$this->param      = isset( $extra['param'] ) ? (string) $extra['param'] : '';
+	}
+
+	/**
+	 * Is it the store's setup (wallet, xpub, API key, account) rather than the customer's order?
+	 *
+	 * @param string $code Error code.
+	 * @return bool
+	 */
+	public static function is_setup_code( $code ) {
+		return in_array( $code, self::SETUP_CODES, true ) || 0 === strpos( $code, 'wallet_' ) || 0 === strpos( $code, 'xpub_' );
 	}
 }
 
@@ -147,7 +189,9 @@ final class Coinvoy_Api {
 	 * @return array Payment object.
 	 */
 	public static function create_payment( array $input, $idempotency ) {
-		return self::request( 'POST', 'payments', $input, array( 'Idempotency-Key' => $idempotency ) );
+		$payment = self::request( 'POST', 'payments', $input, array( 'Idempotency-Key' => $idempotency ) );
+		delete_option( 'coinvoy_setup_error' ); // it works again
+		return $payment;
 	}
 
 	/**
@@ -293,15 +337,36 @@ final class Coinvoy_Api {
 		$fields  = isset( $error['fields'] ) && is_array( $error['fields'] ) ? $error['fields'] : array();
 		$detail  = isset( $error['message'] ) ? (string) $error['message'] : 'HTTP ' . $status;
 		$message = __( 'Crypto payments are temporarily unavailable. Please try again in a minute or choose another payment method.', 'coinvoy-checkout' );
-		if ( 422 === $status && $fields ) {
+		$extra   = array(
+			'hint'    => isset( $error['hint'] ) ? (string) $error['hint'] : '',
+			'doc_url' => isset( $error['doc_url'] ) ? (string) $error['doc_url'] : '',
+			'param'   => isset( $error['param'] ) ? (string) $error['param'] : '',
+		);
+		$setup   = Coinvoy_Api_Exception::is_setup_code( $code );
+		if ( $setup ) {
+			// The shop owner has to fix this (wallet, key, account): customers get the neutral message,
+			// wp-admin shows the details until a payment goes through again.
+			update_option(
+				'coinvoy_setup_error',
+				array(
+					'code'    => $code,
+					'message' => $detail,
+					'hint'    => $extra['hint'],
+					'doc_url' => $extra['doc_url'],
+					'param'   => $extra['param'],
+					'time'    => time(),
+				),
+				false
+			);
+		} elseif ( 422 === $status && $fields ) {
 			$first   = reset( $fields );
 			$message = is_array( $first ) ? (string) reset( $first ) : (string) $first;
 		} elseif ( 429 === $status ) {
 			$message = __( 'Too many attempts. Please wait a moment and try again.', 'coinvoy-checkout' );
 		}
 
-		Coinvoy_Logger::error( 'API ' . $method . ' ' . $path . ': ' . $status . ' ' . $code . ' ' . $detail );
-		throw new Coinvoy_Api_Exception( $message, $code, $status, $fields, $detail );
+		Coinvoy_Logger::error( 'API ' . $method . ' ' . $path . ': ' . $status . ' ' . $code . ' ' . $detail . ( $extra['hint'] ? ' Fix: ' . $extra['hint'] : '' ) . ( $extra['doc_url'] ? ' See ' . $extra['doc_url'] : '' ) );
+		throw new Coinvoy_Api_Exception( $message, $code, $status, $fields, $detail, $extra );
 	}
 
 	/**

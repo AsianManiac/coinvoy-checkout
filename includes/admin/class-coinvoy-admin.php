@@ -702,6 +702,26 @@ final class Coinvoy_Admin {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
+		// Shown on every admin page: customers cannot pay until it is fixed.
+		$setup = get_option( 'coinvoy_setup_error' );
+		if ( is_array( $setup ) && ! empty( $setup['code'] ) ) {
+			echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Coinvoy could not create a crypto payment:', 'coinvoy-checkout' ) . '</strong> '
+				. esc_html( (string) $setup['message'] ) . ' <code>' . esc_html( (string) $setup['code'] ) . '</code></p>';
+			if ( ! empty( $setup['hint'] ) ) {
+				echo '<p>' . esc_html__( 'How to fix it:', 'coinvoy-checkout' ) . ' ' . esc_html( (string) $setup['hint'] ) . '</p>';
+			}
+			echo '<p><a href="' . esc_url( self::page_url() ) . '">' . esc_html__( 'Open the Coinvoy settings', 'coinvoy-checkout' ) . '</a>';
+			if ( ! empty( $setup['doc_url'] ) ) {
+				echo ' · <a href="' . esc_url( (string) $setup['doc_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'What this error means', 'coinvoy-checkout' ) . '</a>';
+			}
+			echo ' · ' . esc_html(
+				sprintf(
+					/* translators: %s: time ago */
+					__( 'last seen %s ago; this notice goes away after the next successful payment.', 'coinvoy-checkout' ),
+					human_time_diff( (int) $setup['time'] )
+				)
+			) . '</p></div>';
+		}
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( ! $screen || false === strpos( (string) $screen->id, self::SLUG ) ) {
 			return;
